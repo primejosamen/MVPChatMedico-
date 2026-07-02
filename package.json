@@ -1,0 +1,26 @@
+{
+  "name": "mvp-chat-medico",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MVP - Asistente virtual de WhatsApp para consulta medica asistida (bot + pagos mock + historia clinica mock + panel doctora). Monolito demoable.",
+  "main": "build/main.js",
+  "scripts": {
+    "dev": "cross-env NODE_ENV=development ts-node-dev --respawn --transpile-only -P ./tsconfig.json src/main.ts",
+    "build": "tsc -p ./tsconfig.json",
+    "start": "cross-env NODE_ENV=production node build/main.js",
+    "smoke": "cross-env NODE_ENV=test ts-node --transpile-only src/scripts/smoke.ts"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.7.4",
+    "cross-env": "^7.0.3",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.6.2"
+  }
+}

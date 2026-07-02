@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel de la doctora · MVP</title>
+  <style>
+    :root { --brand:#0e7490; --brand-d:#155e75; --ok:#16a34a; --warn:#d97706; --danger:#dc2626; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+    /* Login */
+    #login { min-height:100vh; display:flex; align-items:center; justify-content:center; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 6px 24px rgba(2,8,23,.06); }
+    #login .card { width:340px; padding:26px; }
+    #login h1 { font-size:18px; margin:0 0 4px; }
+    #login p { margin:0 0 18px; color:var(--muted); font-size:13px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+    input, textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:9px; font-size:14px; font-family:inherit; }
+    .btn { background:var(--brand); color:#fff; border:none; border-radius:9px; padding:10px 14px; font-size:14px; cursor:pointer; }
+    .btn:hover { background:var(--brand-d); }
+    .btn.sm { padding:6px 10px; font-size:12px; }
+    .btn.ghost { background:#fff; color:var(--brand); border:1px solid var(--brand); }
+    .btn.ok { background:var(--ok); } .btn.danger { background:var(--danger); }
+    .err { color:var(--danger); font-size:12px; margin-top:8px; min-height:14px; }
+    /* App */
+    #app { display:none; }
+    .topbar { background:var(--brand); color:#fff; padding:12px 20px; display:flex; align-items:center; gap:12px; }
+    .topbar b { font-size:16px; } .topbar .grow { flex:1; }
+    .badge { font-size:11px; padding:3px 9px; border-radius:12px; background:#ffffff22; border:1px solid #ffffff44; }
+    .wrap { max-width:1200px; margin:0 auto; padding:18px; }
+    .metrics { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px; }
+    .metric { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .metric .n { font-size:24px; font-weight:700; } .metric .l { font-size:12px; color:var(--muted); margin-top:2px; }
+    .cols { display:grid; grid-template-columns: 1.1fr 1fr; gap:16px; }
+    @media (max-width: 900px){ .metrics{grid-template-columns:repeat(2,1fr)} .cols{grid-template-columns:1fr} }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:16px; }
+    .panel h2 { font-size:14px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; }
+    tr.click { cursor:pointer; } tr.click:hover { background:#f8fafc; }
+    .pill { font-size:11px; padding:2px 8px; border-radius:10px; font-weight:600; }
+    .pill.pending_doctor{ background:#fef3c7; color:#92400e; } .pill.answered{ background:#dcfce7; color:#166534; }
+    .pill.closed{ background:#e2e8f0; color:#475569; } .pill.pending{ background:#fef3c7; color:#92400e; }
+    .pill.approved{ background:#dcfce7; color:#166534; } .pill.rejected,.pill.expired{ background:#fee2e2; color:#991b1b; }
+    .pill.paid{ background:#dbeafe; color:#1e40af; }
+    .muted { color:var(--muted); font-size:12px; }
+    .empty { color:var(--muted); font-size:13px; padding:14px 4px; }
+    .kv { display:grid; grid-template-columns:120px 1fr; gap:4px 10px; font-size:13px; margin-bottom:10px; }
+    .kv div:nth-child(odd){ color:var(--muted); }
+    .chatbox { background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px; max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; }
+    .cmsg { font-size:12.5px; padding:6px 9px; border-radius:8px; max-width:85%; white-space:pre-wrap; }
+    .cmsg.in { align-self:flex-end; background:#DCF8C6; } .cmsg.out { align-self:flex-start; background:#fff; border:1px solid var(--line); }
+    .cmsg.out.doctor { background:#E7F3FF; }
+    .rec { border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:8px; font-size:13px; }
+    .rec .d { font-weight:600; } .rec ul { margin:6px 0 0; padding-left:18px; }
+    .notif { font-size:12px; padding:8px 10px; border-left:3px solid var(--brand); background:#f0f9ff; border-radius:6px; margin-bottom:6px; white-space:pre-wrap; }
+    .row-actions{ display:flex; gap:6px; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="login">
+    <div class="card">
+      <h1>Panel de la doctora</h1>
+      <p>Ingreso demo (MVP)</p>
+      <label>Correo</label>
+      <input id="email" value="doctora@demo.com" />
+      <label>Contraseña</label>
+      <input id="password" type="password" value="demo123" />
+      <div style="margin-top:16px"><button class="btn" id="loginBtn" style="width:100%">Ingresar</button></div>
+      <div class="err" id="loginErr"></div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app">
+    <div class="topbar">
+      <b id="tbDoctor">Doctora</b>
+      <span class="badge" id="tbChannel">canal: sim</span>
+      <div class="grow"></div>
+      <a class="badge" href="/" target="_blank" style="text-decoration:none;color:#fff">Abrir chat paciente ↗</a>
+      <button class="btn ghost sm" id="logoutBtn">Salir</button>
+    </div>
+
+    <div class="wrap">
+      <div class="metrics" id="metrics"></div>
+
+      <div class="cols">
+        <div>
+          <div class="panel">
+            <h2>📥 Bandeja de consultas</h2>
+            <table>
+              <thead><tr><th>Ticket</th><th>Paciente</th><th>Cédula</th><th>Estado</th><th>Fecha</th></tr></thead>
+              <tbody id="consultBody"><tr><td colspan="5" class="empty">Sin consultas todavía.</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h2>💳 Pagos</h2>
+            <table>
+              <thead><tr><th>ID</th><th>Cédula</th><th>Monto</th><th>Estado</th><th>Acción</th></tr></thead>
+              <tbody id="paymentBody"><tr><td colspan="5" class="empty">Sin pagos todavía.</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h2>🔔 Notificaciones</h2>
+            <div id="notifs"><div class="empty">Sin notificaciones.</div></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel" id="detailPanel">
+            <h2>🧾 Detalle de la consulta</h2>
+            <div id="detail"><div class="empty">Selecciona una consulta de la bandeja para ver el detalle, la historia clínica y responder.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = null;
+    let selectedId = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    async function api(path, opts) {
+      const res = await fetch('/api' + path, opts);
+      return res.json();
+    }
+    function fmtDate(iso){ return new Date(iso).toLocaleString('es-EC',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+    function esc(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+    function pill(status){ return '<span class="pill '+status+'">'+status.replace(/_/g,' ')+'</span>'; }
+
+    // ---- Login ----
+    async function doLogin() {
+      $('loginErr').textContent = '';
+      const data = await api('/panel/login', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ email: $('email').value, password: $('password').value })
+      });
+      if (data.ok) {
+        token = data.token;
+        $('login').style.display = 'none';
+        $('app').style.display = 'block';
+        $('tbDoctor').textContent = data.doctor;
+        boot();
+      } else {
+        $('loginErr').textContent = data.error || 'No se pudo ingresar';
+      }
+    }
+    $('loginBtn').addEventListener('click', doLogin);
+    $('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    $('logoutBtn').addEventListener('click', () => location.reload());
+
+    // ---- Carga de datos ----
+    async function loadConfig(){
+      const c = await api('/config');
+      $('tbChannel').textContent = 'canal: ' + c.channel;
+    }
+    async function loadSummary() {
+      const s = await api('/dashboard/summary');
+      const cards = [
+        ['Consultas pendientes', s.pendingConsultations],
+        ['Pagadas hoy', s.paidToday],
+        ['Respondidas hoy', s.answeredToday],
+        ['Pagos pendientes', s.pendingPayments],
+        ['Ingresos hoy', '$' + (s.incomeToday||0).toFixed(2)],
+      ];
+      $('metrics').innerHTML = cards.map(([l,n]) =>
+        '<div class="metric"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>').join('');
+    }
+    async function loadConsultations() {
+      const { consultations } = await api('/consultations');
+      const body = $('consultBody');
+      if (!consultations.length) { body.innerHTML = '<tr><td colspan="5" class="empty">Sin consultas todavía.</td></tr>'; return; }
+      body.innerHTML = consultations.map(t =>
+        '<tr class="click" data-id="'+t.id+'">'+
+          '<td>'+t.id+(t.emergencyFlag?' ⚠️':'')+'</td>'+
+          '<td>'+esc(t.patientName)+'</td>'+
+          '<td>'+t.cedulaMasked+'</td>'+
+          '<td>'+pill(t.status)+'</td>'+
+          '<td class="muted">'+fmtDate(t.createdAt)+'</td>'+
+        '</tr>').join('');
+      body.querySelectorAll('tr.click').forEach(tr =>
+        tr.addEventListener('click', () => openConsultation(tr.dataset.id)));
+    }
+    async function loadPayments() {
+      const { payments } = await api('/payments');
+      const body = $('paymentBody');
+      if (!payments.length) { body.innerHTML = '<tr><td colspan="5" class="empty">Sin pagos todavía.</td></tr>'; return; }
+      body.innerHTML = payments.map(p => {
+        const action = p.status === 'pending'
+          ? '<div class="row-actions"><button class="btn ok sm" data-approve="'+p.id+'">Aprobar</button>'+
+            '<button class="btn danger sm" data-reject="'+p.id+'">Rechazar</button></div>'
+          : '<span class="muted">—</span>';
+        return '<tr><td>'+p.id+'</td><td>'+(p.cedula||'—')+'</td><td>$'+p.amount.toFixed(2)+'</td><td>'+pill(p.status)+'</td><td>'+action+'</td></tr>';
+      }).join('');
+      body.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await api('/payments/'+b.dataset.approve+'/approve', { method:'PATCH' });
+        refresh();
+      }));
+      body.querySelectorAll('[data-reject]').forEach(b => b.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await api('/payments/'+b.dataset.reject+'/reject', { method:'PATCH' });
+        refresh();
+      }));
+    }
+    async function loadNotifications() {
+      const { notifications } = await api('/dashboard/notifications');
+      $('notifs').innerHTML = notifications.length
+        ? notifications.map(n => '<div class="notif">'+esc(n.detail || n.action)+'<br><span class="muted">'+fmtDate(n.createdAt)+'</span></div>').join('')
+        : '<div class="empty">Sin notificaciones.</div>';
+    }
+
+    async function openConsultation(id) {
+      selectedId = id;
+      const d = await api('/consultations/'+id);
+      if (d.error) { $('detail').innerHTML = '<div class="empty">'+d.error+'</div>'; return; }
+      const t = d.ticket;
+      const records = (d.records||[]).map(r =>
+        '<div class="rec"><div class="d">'+r.date+' · '+esc(r.diagnosis)+'</div>'+
+        '<div class="muted">'+esc(r.notes)+'</div>'+
+        (r.prescriptions?.length ? '<ul>'+r.prescriptions.map(p=>'<li>'+esc(p.medicationName)+' — '+esc(p.dosage)+', '+esc(p.frequency)+', '+esc(p.duration)+'</li>').join('')+'</ul>' : '')+
+        '</div>').join('') || '<div class="empty">Sin historia clínica registrada.</div>';
+
+      const chat = (d.chat||[]).map(m => {
+        const cls = m.direction==='in' ? 'in' : ('out'+(m.from==='doctor'?' doctor':''));
+        return '<div class="cmsg '+cls+'">'+esc(m.text).replace(/\n/g,'<br>')+'</div>';
+      }).join('');
+
+      const canRespond = t.status !== 'answered' && t.status !== 'closed';
+      const pay = d.payment ? (pill(d.payment.status)+' · $'+d.payment.amount.toFixed(2)+' · '+d.payment.method) : '<span class="muted">sin pago</span>';
+
+      $('detail').innerHTML =
+        '<div class="kv">'+
+          '<div>Ticket</div><div>'+t.id+(t.emergencyFlag?' · <b style="color:#dc2626">POSIBLE URGENCIA</b>':'')+'</div>'+
+          '<div>Paciente</div><div>'+esc(t.patientName)+'</div>'+
+          '<div>Cédula</div><div>'+esc(t.cedula)+'</div>'+
+          '<div>Teléfono</div><div>'+esc(t.patientPhone)+'</div>'+
+          '<div>Estado</div><div>'+pill(t.status)+'</div>'+
+          '<div>Pago</div><div>'+pay+'</div>'+
+        '</div>'+
+        '<h2 style="font-size:13px">💬 Conversación</h2>'+
+        '<div class="chatbox">'+(chat||'<div class="empty">Sin mensajes.</div>')+'</div>'+
+        '<h2 style="font-size:13px;margin-top:12px">📁 Historia clínica</h2>'+ records +
+        (canRespond
+          ? '<label>Respuesta de la doctora</label>'+
+            '<textarea id="respText" rows="4" placeholder="Escribe la respuesta médica para el paciente...">'+esc(t.doctorResponse||'')+'</textarea>'+
+            '<div style="margin-top:10px;display:flex;gap:8px">'+
+              '<button class="btn" id="respBtn">Enviar respuesta al paciente</button>'+
+              '<button class="btn ghost" id="closeBtn">Cerrar consulta</button>'+
+            '</div>'
+          : '<div class="panel" style="margin-top:12px;background:#f0fdf4"><b>Respuesta enviada:</b><br>'+esc(t.doctorResponse||'')+'</div>'+
+            '<div style="margin-top:10px"><button class="btn ghost" id="closeBtn">Cerrar consulta</button></div>');
+
+      const respBtn = $('respBtn');
+      if (respBtn) respBtn.addEventListener('click', async () => {
+        const response = $('respText').value;
+        if (!response.trim()) return;
+        await api('/consultations/'+id+'/respond', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ response }) });
+        refresh(); openConsultation(id);
+      });
+      const closeBtn = $('closeBtn');
+      if (closeBtn) closeBtn.addEventListener('click', async () => {
+        await api('/consultations/'+id+'/close', { method:'PATCH' });
+        refresh(); openConsultation(id);
+      });
+    }
+
+    function refresh() {
+      loadSummary(); loadConsultations(); loadPayments(); loadNotifications();
+      if (selectedId) { /* el detalle se recarga al responder */ }
+    }
+    function boot() {
+      loadConfig(); refresh();
+      setInterval(refresh, 3000);
+    }
+  </script>
+</body>
+</html>
